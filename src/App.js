@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import {
   Container,
@@ -6,99 +6,77 @@ import {
   Card,
   CardContent,
   Grid,
-  Select,
-  MenuItem,
   FormControl,
   InputLabel,
-  Box,
+  Select,
+  MenuItem,
   Chip,
+  Box,
 } from "@mui/material";
 
 function App() {
 
-  const [notifications, setNotifications] = useState([]);
-  const [filtered, setFiltered] = useState([]);
-  const [type, setType] = useState("All");
+  const notificationData = [
+    {
+      id: 1,
+      type: "Placement",
+      message: "TCS Hiring Drive for Final Year Students",
+      time: "08 May 2026 - 10:00 AM",
+    },
+    {
+      id: 2,
+      type: "Result",
+      message: "Semester Results Published",
+      time: "08 May 2026 - 09:30 AM",
+    },
+    {
+      id: 3,
+      type: "Event",
+      message: "Tech Fest Registration Open",
+      time: "08 May 2026 - 08:00 AM",
+    },
+    {
+      id: 4,
+      type: "Placement",
+      message: "Infosys Internship Opportunity",
+      time: "07 May 2026 - 05:30 PM",
+    },
+    {
+      id: 5,
+      type: "Event",
+      message: "Coding Contest Tonight",
+      time: "07 May 2026 - 06:00 PM",
+    },
+  ];
 
-  const priorityMap = {
+  const [selectedType, setSelectedType] = useState("All");
+
+  const priorityOrder = {
     Placement: 3,
     Result: 2,
     Event: 1,
   };
 
-  const mockData = [
-    {
-      ID: "1",
-      Type: "Placement",
-      Message: "TCS Hiring Drive",
-      Timestamp: "2026-05-08 10:00",
-    },
-    {
-      ID: "2",
-      Type: "Result",
-      Message: "Semester Results Published",
-      Timestamp: "2026-05-08 09:30",
-    },
-    {
-      ID: "3",
-      Type: "Event",
-      Message: "Tech Fest Tomorrow",
-      Timestamp: "2026-05-08 08:00",
-    },
-  ];
+  const sortedNotifications = [...notificationData].sort((a, b) => {
+    return priorityOrder[b.type] - priorityOrder[a.type];
+  });
 
-  const fetchNotifications = async () => {
+  const filteredNotifications =
+    selectedType === "All"
+      ? sortedNotifications
+      : sortedNotifications.filter(
+          (item) => item.type === selectedType
+        );
 
-    try {
+  const getChipColor = (type) => {
 
-      const response = await fetch(
-        "http://4.224.186.213/evaluation-service/notifications"
-      );
-
-      const data = await response.json();
-
-      const sorted = data.notifications.sort(
-        (a, b) => priorityMap[b.Type] - priorityMap[a.Type]
-      );
-
-      setNotifications(sorted);
-      setFiltered(sorted.slice(0, 10));
-
-    } catch (error) {
-
-      const sorted = mockData.sort(
-        (a, b) => priorityMap[b.Type] - priorityMap[a.Type]
-      );
-
-      setNotifications(sorted);
-      setFiltered(sorted);
+    if (type === "Placement") {
+      return "success";
     }
-  };
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
-
-  const handleFilter = (selectedType) => {
-
-    setType(selectedType);
-
-    if (selectedType === "All") {
-      setFiltered(notifications.slice(0, 10));
-    } else {
-
-      const filteredData = notifications.filter(
-        (item) => item.Type === selectedType
-      );
-
-      setFiltered(filteredData);
+    if (type === "Result") {
+      return "primary";
     }
-  };
-
-  const getColor = (type) => {
-
-    if (type === "Placement") return "success";
-    if (type === "Result") return "primary";
 
     return "warning";
   };
@@ -108,65 +86,88 @@ function App() {
     <Box
       sx={{
         minHeight: "100vh",
-        background:
-          "linear-gradient(to right, #eef2f3, #dfe9f3)",
-        py: 5,
+        backgroundColor: "#f4f6f8",
+        paddingTop: 5,
+        paddingBottom: 5,
       }}
     >
 
       <Container maxWidth="lg">
 
         <Typography
-          variant="h3"
-          fontWeight="bold"
-          gutterBottom
+          variant="h4"
+          sx={{
+            fontWeight: "bold",
+            marginBottom: 1,
+          }}
         >
           Campus Notifications Dashboard
         </Typography>
 
         <Typography
-          variant="subtitle1"
-          sx={{ mb: 4 }}
+          variant="body1"
+          sx={{
+            color: "gray",
+            marginBottom: 4,
+          }}
         >
-          Priority Based Notification Management System
+          Priority based notification management system
         </Typography>
 
         <FormControl
           sx={{
-            minWidth: 250,
-            mb: 4,
-            background: "white",
-            borderRadius: 2,
+            minWidth: 220,
+            marginBottom: 4,
+            backgroundColor: "white",
           }}
         >
-          <InputLabel>Notification Type</InputLabel>
+
+          <InputLabel>
+            Filter Notifications
+          </InputLabel>
 
           <Select
-            value={type}
-            label="Notification Type"
-            onChange={(e) => handleFilter(e.target.value)}
+            value={selectedType}
+            label="Filter Notifications"
+            onChange={(e) =>
+              setSelectedType(e.target.value)
+            }
           >
-            <MenuItem value="All">All</MenuItem>
-            <MenuItem value="Placement">Placement</MenuItem>
-            <MenuItem value="Result">Result</MenuItem>
-            <MenuItem value="Event">Event</MenuItem>
+
+            <MenuItem value="All">
+              All
+            </MenuItem>
+
+            <MenuItem value="Placement">
+              Placement
+            </MenuItem>
+
+            <MenuItem value="Result">
+              Result
+            </MenuItem>
+
+            <MenuItem value="Event">
+              Event
+            </MenuItem>
+
           </Select>
 
         </FormControl>
 
-        <Grid container spacing={4}>
+        <Grid container spacing={3}>
 
-          {filtered.map((item) => (
+          {filteredNotifications.map((item) => (
 
-            <Grid item xs={12} sm={6} md={4} key={item.ID}>
+            <Grid item xs={12} sm={6} md={4} key={item.id}>
 
               <Card
                 sx={{
-                  borderRadius: 4,
+                  borderRadius: 3,
+                  boxShadow: 3,
                   transition: "0.3s",
-                  boxShadow: 5,
+                  height: "100%",
                   "&:hover": {
-                    transform: "translateY(-6px)",
+                    transform: "translateY(-5px)",
                   },
                 }}
               >
@@ -174,24 +175,27 @@ function App() {
                 <CardContent>
 
                   <Chip
-                    label={item.Type}
-                    color={getColor(item.Type)}
-                    sx={{ mb: 2 }}
+                    label={item.type}
+                    color={getChipColor(item.type)}
+                    sx={{
+                      marginBottom: 2,
+                    }}
                   />
 
                   <Typography
                     variant="h6"
-                    fontWeight="bold"
-                    gutterBottom
+                    sx={{
+                      marginBottom: 2,
+                    }}
                   >
-                    {item.Message}
+                    {item.message}
                   </Typography>
 
                   <Typography
                     variant="body2"
                     color="text.secondary"
                   >
-                    {item.Timestamp}
+                    {item.time}
                   </Typography>
 
                 </CardContent>
